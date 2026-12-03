@@ -52,6 +52,10 @@ body{display:flex;align-items:center;justify-content:center;font-family:'Press S
 #title p{margin:0;font-size:.8em;line-height:1.8;color:#cfd3ff}
 .btn{font:inherit;font-size:1em;padding:.8em 1.2em;background:#ffd24a;color:#1a1030;border:.2em solid #000;box-shadow:.25em .25em 0 #000;cursor:pointer}
 .btn:active{transform:translate(.15em,.15em);box-shadow:.1em .1em 0 #000}
+#over{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:rgba(40,5,10,.82);z-index:25;text-align:center}
+#over h2{margin:0;font-size:2.6em;color:#ff4a4a;text-shadow:.1em .1em #000}#over p{margin:0;font-size:.85em}
+#pbtn{left:0;right:0;top:34%;display:flex;justify-content:center;z-index:14}#pbtn .btn{font-size:1.2em;background:#ff3b30;color:#fff;animation:pb .5s steps(2) infinite}
+@keyframes pb{50%{transform:scale(1.08)}}
 #end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:rgba(20,8,40,.86);z-index:25;text-align:center}
 #end h2{margin:0;font-size:2.2em;color:#ffd24a;text-shadow:.1em .1em #b3261e,.2em .2em #000;line-height:1.4}#end p{margin:0;font-size:.9em;line-height:1.8}
 .hr2{position:absolute;top:-2em;font-size:2em;animation:fall linear forwards;z-index:26;pointer-events:none}
@@ -63,14 +67,14 @@ body{display:flex;align-items:center;justify-content:center;font-family:'Press S
 <div id="stage">
 <canvas id="gl"></canvas>
 <div id="hud">
- <div class="pl"><canvas id="p1c" width="24" height="24"></canvas><div class="tx"><div class="k">1P</div><div class="sc" id="sc">000000</div><div class="nm">LOREY</div><div class="k" id="cups">TAZAS 0/3</div></div><div class="tt"><canvas id="p3c" width="16" height="16"></canvas><div class="nm">TITAN</div></div></div>
+ <div class="pl"><canvas id="p1c" width="24" height="24"></canvas><div class="tx"><div class="k">1P</div><div class="sc" id="sc">000000</div><div class="nm">LOREY</div><div class="k" id="cups">TAZAS 0/5</div></div><div class="tt"><canvas id="p3c" width="16" height="16"></canvas><div class="nm">TITAN</div></div></div>
  <div class="pl" id="p2"><canvas id="p2c" width="24" height="24"></canvas><div class="tx"><div class="k">2P</div><div class="sb" id="p2s">STAND BY</div><div class="nm" id="p2n"></div></div></div>
 </div>
 <button id="mute" aria-label="Sonido">🔊</button>
 <div class="o" id="cap"></div>
 <div class="o" id="hint" style="display:none"></div>
 <div class="o" id="go" style="display:none">GO ▶</div>
-<div class="o" id="meter" hidden><div>¡TOCA RÁPIDO (O ESPACIO) PARA PEDIR AYUDA!</div><div class="bar"><div id="mfill"></div></div></div>
+<div class="o" id="meter" hidden><div id="mtext">¡TOCA RÁPIDO (O ESPACIO) PARA PEDIR AYUDA!</div><div class="bar"><div id="mfill"></div></div></div>
 <div class="o" id="pow" hidden>¡POW!</div>
 <div class="o" id="reveal" hidden><canvas id="rc" width="24" height="24"></canvas><div class="rn">¡DANI!</div></div>
 <div class="o" id="tix" hidden>
@@ -79,6 +83,8 @@ body{display:flex;align-items:center;justify-content:center;font-family:'Press S
 </div>
 <div class="o" id="gift" hidden><button class="btn">🎁 RECIBIR REGALO</button></div>
 <div class="o" id="ch" hidden><div>¿VAMOS AL CINE JUNTOS?</div><div class="row"><button class="btn">SÍ</button><button class="btn">¡SÍ, ME ENCANTARÍA!</button></div></div>
+<div class="o" id="pbtn" hidden><button class="btn">👊 PARTIRLE SU MADRE</button></div>
+<div class="o" id="over" hidden><h2>GAME OVER</h2><p>¡CUIDADO CON LOS BOLARDOS!</p><button class="btn" id="retry">↻ REINTENTAR</button></div>
 <div class="o" id="dlg" hidden><div id="dname"></div><div id="dtext"></div><div id="dnext">▼</div></div>
 <div class="o" id="flash"></div>
 <div class="o" id="title"><h1>UNA HISTORIA<br>DE SUPER HEROES</h1><p>LOREY &amp; DANI · BOGOTÁ</p><button class="btn" id="start">▶ START</button><p id="how"></p></div>
@@ -320,6 +326,13 @@ const stars=new THREE.Mesh(new THREE.PlaneGeometry(W,140),new THREE.MeshBasicMat
 const streak=new THREE.Mesh(new THREE.PlaneGeometry(110,5),new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.8}));streak.visible=false;streak.position.z=1.9;scene.add(streak);
 const helmC=cvs(14,13);helmC.getContext('2d').drawImage(FC.helm,9,4,14,13,0,0,14,13);
 const helmM=new THREE.Mesh(new THREE.PlaneGeometry(14*SC,13*SC),new THREE.MeshBasicMaterial({map:tx(helmC),transparent:true}));helmM.visible=false;helmM.position.z=3;scene.add(helmM);
+const BOL=(()=>{const k=cvs(12,20),g=k.getContext('2d');
+ R(g,'#8d8d8d',2,3,8,17);R(g,'#a9a9a9',3,3,2,17);R(g,'#6b6b6b',8,3,2,17);
+ R(g,'#8d8d8d',3,1,6,2);R(g,'#a9a9a9',4,0,4,1);R(g,'#b8b8b8',4,1,2,1);
+ R(g,'#f2c230',2,6,8,2);R(g,'#1e1e1e',2,8,8,1);R(g,'#f2c230',2,9,8,1);
+ R(g,'#5a5a5a',1,18,10,2);return k})();
+const bolT=tx(BOL),BH=20*SC;
+const bols=[318,415,512,612].map(wx=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(12*SC,BH),new THREE.MeshBasicMaterial({map:bolT,transparent:true}));m.position.z=1.95;m.visible=false;scene.add(m);return{m,wx}});
 const cupT=tx(CUP);
 const cups=[260,360,460,560,660].map(wx=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(20*SC,16*SC),new THREE.MeshBasicMaterial({map:cupT,transparent:true}));m.position.z=1.5;m.visible=false;scene.add(m);return{m,wx,got:false}});
 
@@ -335,13 +348,13 @@ let mode='title',dl=null,hold=false,kR=false,kL=false,tapFn=null,startRes=null,w
 const TARGET=520,touch='ontouchstart' in window;
 function say(name,col,text){return new Promise(res=>{mode='dlg';$('dname').textContent=name;$('dname').style.color=col;$('dtext').textContent='';$('dnext').style.visibility='hidden';$('dlg').hidden=false;dl={text,t:0,done:false,res}})}
 function advance(){if(!dl)return;if(!dl.done){dl.t=1e9;return}const r=dl.res;dl=null;$('dlg').hidden=true;r()}
-function act(){if(mode==='title'&&startRes){const r=startRes;startRes=null;r()}else if(mode==='dlg')advance();else if(mode==='mash'&&tapFn)tapFn()}
+function act(){if(mode==='title'&&startRes){const r=startRes;startRes=null;r()}else if(mode==='dlg')advance();else if((mode==='mash'||mode==='charge')&&tapFn)tapFn();else if(mode==='walk')jump()}
 stage.addEventListener('pointerdown',()=>{hold=true;act()});
 addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
 addEventListener('keydown',e=>{const k=e.key;
  if(k==='ArrowRight'||k==='d'||k==='D')kR=true;if(k==='ArrowLeft'||k==='a'||k==='A')kL=true;
- if(!e.repeat&&[' ','Enter','ArrowRight','d','D'].includes(k))act();
- if([' ','ArrowLeft','ArrowRight'].includes(k))e.preventDefault()});
+ if(!e.repeat&&[' ','Enter','ArrowRight','ArrowUp','w','W','d','D'].includes(k))act();
+ if([' ','ArrowLeft','ArrowRight','ArrowUp'].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowRight'||k==='d'||k==='D')kR=false;if(k==='ArrowLeft'||k==='a'||k==='A')kL=false});
 const flash=(ms)=>tween(ms||350,p=>$('flash').style.opacity=1-p);
 function pow(t){const e=$('pow');e.textContent=t;e.hidden=false;return tween(750,p=>{e.style.transform='scale('+(p<.3?p/.3*1.2:1.2-.2*(p-.3)/.7)+') rotate('+(-8+p*6)+'deg)';if(p>=1)e.hidden=true})}
@@ -350,21 +363,31 @@ async function caption(t,ms){const e=$('cap');e.textContent=t;await tween(400,p=
 
 /* ---------- bucle ---------- */
 let cupN=0,lastBark=0;
+function jump(){if(L.jumping)return;L.jumping=true;L.vy=300;sfx('jump');$('hint').style.display='none'}
+function gameOver(){mode='over';sfx('punch');shake=7;flash(250);L.rot=.35;$('over').hidden=false}
+$('retry').onclick=e=>{e.stopPropagation();$('over').hidden=true;L.rot=0;L.lift=0;L.jumping=false;scroll=0;cupN=0;cups.forEach(h=>h.got=false);
+ $('cups').textContent='TAZAS 0/5';T.x=96;T.lift=0;$('hint').style.display='block';mode='walk'};
+$('retry').addEventListener('pointerdown',e=>e.stopPropagation());
+$('pbtn').addEventListener('pointerdown',e=>e.stopPropagation());
 function update(dt,now){
  for(const o of tw.slice()){o.t+=dt;const p=Math.min(1,o.t/o.ms);o.fn(p);if(p>=1){tw.splice(tw.indexOf(o),1);o.r()}}
  if(dl&&!dl.done){dl.t+=dt;const n=Math.floor(dl.t/26);$('dtext').textContent=dl.text.slice(0,n);
   if(n>=dl.text.length){$('dtext').textContent=dl.text;dl.done=true;$('dnext').style.visibility='visible'}}
- if(mode==='walk'){const mv=(kR||hold)?1:kL?-1:0;
-  if(mv){scroll=Math.max(0,scroll+mv*72*dt/1000);L.flip=mv<0;walkT+=dt;setT(L,S.lorey.walk[Math.floor(walkT/110)%4]);if(mv>0)addS(dt*.02);$('hint').style.display='none'}
-  else setT(L,S.lorey.walk[1]);
-  const tg=L.x+(L.flip?44:-44);T.x+=(tg-T.x)*Math.min(1,dt*.008);T.flip=L.flip;setT(T,S.dog[mv?Math.floor(walkT/90)%4:1]);
-  if(cupN>=3&&walkRes){const r=walkRes;walkRes=null;r()}}
+ if(mode==='walk'){scroll+=80*dt/1000;walkT+=dt;addS(dt*.02);
+  if(L.jumping){L.vy-=1100*dt/1000;L.lift+=L.vy*dt/1000;if(L.lift<=0){L.lift=0;L.jumping=false}}
+  setT(L,L.jumping?S.lorey.walk[2]:S.lorey.walk[Math.floor(walkT/110)%4]);
+  T.x+=(L.x-44-T.x)*Math.min(1,dt*.008);T.flip=false;setT(T,S.dog[Math.floor(walkT/90)%4]);
+  let tl=0;bols.forEach(b=>{const d=(b.wx-scroll+L.x)-T.x;if(Math.abs(d)<16)tl=Math.max(tl,34*Math.cos(d/16*Math.PI/2))});T.lift=tl;
+  for(const b of bols){const bx=b.wx-scroll+L.x;if(Math.abs(bx-L.x)<9&&L.lift<22){gameOver();break}}
+  if(mode==='walk'&&scroll>=700&&walkRes){const r=walkRes;walkRes=null;r()}}
+ bols.forEach(b=>{const sx=b.wx-scroll+L.x;b.m.visible=(mode==='walk'||mode==='over')&&sx>-20&&sx<W+20;b.m.position.set(sx,H-FY+BH/2+1,1.95)});
+ if(mode==='charge'){if(fillv>=1&&mashRes){const r=mashRes;mashRes=null;r()}else{fillv=Math.max(0,fillv-dt*.00018);$('mfill').style.width=(fillv*100)+'%';D.lift=fillv*3*Math.abs(Math.sin(now/35))}}
  if(mode==='mash'){fillv=Math.min(1,fillv+dt*.00006);$('mfill').style.width=(fillv*100)+'%';V.lift=Math.abs(Math.sin(now/120))*3;
   T.lift=Math.abs(Math.sin(now/110))*8;if(now-lastBark>1100){lastBark=now;floatTxt('¡GUAU!',T.x,'55%')}
   if(fillv>=1&&mashRes){const r=mashRes;mashRes=null;r()}}
  midT.offset.x=scroll*.35/512;nearT.offset.x=scroll/512;
  cups.forEach(h=>{const sx=h.wx-scroll+L.x;
-  if(mode==='walk'&&!h.got&&Math.abs(sx-L.x)<14){h.got=true;cupN++;sfx('coin');$('cups').textContent='TAZAS '+cupN+'/3';addS(500);floatTxt('+500',sx)}
+  if(mode==='walk'&&!h.got&&Math.abs(sx-L.x)<14){h.got=true;cupN++;sfx('coin');$('cups').textContent='TAZAS '+cupN+'/5';addS(500);floatTxt('+500',sx)}
   h.m.visible=!h.got&&sx>-20&&sx<W+20&&mode==='walk';h.m.position.set(sx,H-192+Math.sin(now/200+h.wx)*3,1.5)});
  cam.position.x=(Math.random()-.5)*shake;cam.position.y=(Math.random()-.5)*shake;shake*=.9;if(shake<.1)shake=0;
  acts.forEach(sync);
@@ -418,16 +441,16 @@ mb.onclick=e=>{e.stopPropagation();muted=!muted;mb.textContent=muted?'🔇':'�
 /* ---------- la historia ---------- */
 const LC='#ff8ac0',DC='#7fd0ff',SC2='#9bc76b',bark=x=>floatTxt('¡GUAU!',x,'52%');
 async function story(){
- $('how').innerHTML=touch?'MANTÉN EL DEDO PRESIONADO PARA CAMINAR<br>TOCA PARA AVANZAR EL TEXTO':'← → / A D PARA CAMINAR<br>ESPACIO O CLIC PARA AVANZAR EL TEXTO';
+ $('how').innerHTML=touch?'TOCA LA PANTALLA PARA SALTAR<br>Y PARA AVANZAR EL TEXTO':'ESPACIO O ↑ PARA SALTAR<br>ESPACIO O CLIC PARA AVANZAR EL TEXTO';
  await new Promise(r=>startRes=r);
  playSong('action');$('title').hidden=true;L.vis=true;T.vis=true;caption('BOGOTÁ · ATARDECER',2200);
  await wait(900);
  await say('LOREY',LC,'¡Qué ganas tengo de ir por una sopa mexicana!');
  await say('LOREY',LC,'Mmm...');
  await say('LOREY',LC,'Pero primero iré por un café.');
- mode='walk';$('hint').textContent=touch?'MANTÉN PRESIONADO PARA CAMINAR Y RECOGER CAFÉ':'MANTÉN → PARA CAMINAR Y RECOGER CAFÉ';$('hint').style.display='block';$('go').style.display='block';
+ mode='walk';$('hint').textContent=touch?'TOCA PARA SALTAR LOS BOLARDOS':'ESPACIO O ↑ PARA SALTAR LOS BOLARDOS';$('hint').style.display='block';$('go').style.display='block';
  await new Promise(r=>walkRes=r);
- $('go').style.display='none';mode='cut';setT(L,S.lorey.walk[1]);setT(T,S.dog[1]);L.flip=false;T.flip=false;
+ $('go').style.display='none';mode='cut';L.lift=0;L.jumping=false;T.lift=0;setT(L,S.lorey.walk[1]);setT(T,S.dog[1]);L.flip=false;T.flip=false;
  await wait(400);
  playSong('suspense');V.vis=true;V.x=500;V.flip=true;shake=4;bark(T.x);
  await moveTo(V,270,1800,S.vil.walk);
@@ -439,7 +462,7 @@ async function story(){
  mode='cut';const vx0=V.x;
  await tween(1800,p=>{V.x=vx0+168*p;L.x=V.x-2;setT(V,S.vil.walk[Math.floor(p*15)%4])});
  setT(V,S.vil.walk[1]);
- mode='mash';fillv=0;$('meter').hidden=false;tapFn=()=>{fillv=Math.min(1,fillv+.11)};
+ $('mtext').textContent='¡TOCA RÁPIDO (O ESPACIO) PARA PEDIR AYUDA!';$('mfill').style.width='0';mode='mash';fillv=0;$('meter').hidden=false;tapFn=()=>{fillv=Math.min(1,fillv+.11)};
  await new Promise(r=>mashRes=r);
  $('meter').hidden=true;mode='cut';V.lift=0;T.lift=0;
  // llega el héroe enmascarado
@@ -451,6 +474,12 @@ async function story(){
  await say('HÉROE ENMASCARADO',DC,'¡Suelta a esa bella dama! El que te va a partir tu madre soy yo.');
  mode='cut';const hx=V.x-44;
  await tween(250,p=>{D.x=xl+(hx-xl)*p});
+ $('mtext').textContent=touch?'¡TOCA RÁPIDO PARA CARGAR EL PODER!':'¡ESPACIO O CLIC RÁPIDO PARA CARGAR EL PODER!';$('mfill').style.width='0';fillv=0;$('meter').hidden=false;mode='charge';
+ tapFn=()=>{fillv=Math.min(1,fillv+.075);if(AC)blip(AC.currentTime+.01,60+Math.round(fillv*30),.06,'square',.06)};
+ await new Promise(r=>mashRes=r);
+ mode='ready';D.lift=0;$('mfill').style.width='100%';$('mtext').textContent='¡PODER AL MÁXIMO!';flash(200);sfx('coin');$('pbtn').hidden=false;
+ await new Promise(r=>$('pbtn').querySelector('.btn').onclick=r);
+ $('pbtn').hidden=true;$('meter').hidden=true;mode='cut';
  setT(D,S.hero.punch);setT(V,S.vil.hit);
  flash(400);shake=9;addS(1000);sfx('punch');pow('¡POW!');
  const vx=V.x,lx=L.x,tx0=T.x;V.nolab=true;
